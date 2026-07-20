@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أستوديو التشفير الشامل | OmniCipher Studio</title>
+<style>
+  /* تعريف متغيرات الأنماط لسهولة تبديل السمات (المظهر) */
+  :root {
+    /* الافتراضي: المظهر الفاتح - أبيض بالكامل */
+    --bg-color: #ffffff;
+    --card-bg: #ffffff;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --accent: #0d9488;
+    --accent-hover: #0f766e;
+    --accent-light: #f0fdfa;
+    --border-color: #e5e7eb;
+    --input-bg: #f9fafb;
+    --tab-bg: #f3f4f6;
+    --glow-effect: none;
+    --font-mono: 'Courier New', monospace;
+  }
+
+  /* المظهر المظلم - أسود بالكامل */
+  [data-theme="dark"] {
+    --bg-color: #000000;
+    --card-bg: #000000;
+    --text-main: #f9fafb;
+    --text-muted: #9ca3af;
+    --accent: #38bdf8;
+    --accent-hover: #0ea5e9;
+    --accent-light: #082f49;
+    --border-color: #27272a;
+    --input-bg: #09090b;
+    --tab-bg: #18181b;
+    --glow-effect: none;
+    --font-mono: 'Courier New', monospace;
+  }
+
+
+  * { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease; 
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 16px 12px 60px;
+    line-height: 1.5;
+  }
+
+  .container { 
+    max-width: 650px; 
+    margin: 0 auto; 
+  }
+
+  /* لوحة الترويسة العلوية - متجاوبة ومرتبة للموبايل */
+  header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+    text-align: center;
+  }
+
+  @media (min-width: 480px) {
+    header {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: right;
+    }
+  }
+
+  .logo { 
+    font-size: 1.4rem; 
+    font-weight: 800; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+    color: var(--text-main);
+  }
+
+  .controls-bar { 
+    display: flex; 
+    gap: 6px; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    justify-content: center;
+  }
+
+  /* أزرار تحكم علوية صغيرة وجميلة */
+  .control-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .control-btn:hover, .control-btn.active {
+    border-color: var(--accent);
+    background-color: var(--accent-light);
+  }
+
+  /* نظام التبويبات الحديث المدمج (Segmented Control) لمنع التكدس على الموبايل */
+  .tabs-wrapper {
+    background-color: var(--tab-bg);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+  }
+
+  .tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .tabs button {
+    flex: 1;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 10px 4px;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+
+  .tabs button.active {
+    background-color: var(--accent);
+    color: #ffffff;
+    box-shadow: var(--glow-effect);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* بطاقات الخيارات والمخرجات المبسطة */
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--glow-effect);
+  }
+
+  h2.sec-title {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  label.field-label {
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* مدخلات ومخرجات مريحة للموبايل */
+  textarea, input[type=number], input[type=text] {
+    width: 100%;
+    padding: 10px 12px;
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-main);
+    font-size: 0.95rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    margin-bottom: 10px;
+  }
+  textarea:focus, input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  /* صندوق المخرجات */
+  .output-box {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 1.15rem;
+    letter-spacing: 0.5px;
+    min-height: 54px;
+    word-break: break-all;
+    position: relative;
+    color: var(--text-main);
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-action {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-action:hover {
+    background-color: var(--accent-hover);
+  }
+  .btn-action.secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+  }
+  .btn-action.secondary:hover {
+    border-color: var(--accent);
+  }
+
+  /* شبكة الاستبدال التفاعلية المخصصة للموبايل */
+  .sub-grid {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .sub-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    padding: 4px;
+    border-radius: 6px;
+    min-width: 32px;
+  }
+  .sub-item span { font-weight: bold; color: var(--accent); font-size: 0.75rem; margin-bottom: 2px; }
+  .sub-item input {
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    font-weight: bold;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    margin-bottom: 0;
+  }
+
+  /* نوتة توضيحية سفلية */
+  .explanation {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--tab-bg);
+    border: 1px solid var(--border-color);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  /* مؤشر النسخ السريع */
+  .copied-toast {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: var(--accent);
+    color: #fff;
+    padding: 1px 4px;
+    font-size: 0.65rem;
+    border-radius: 4px;
+    display: none;
+  }
+
+  /* قرص قيصر الدوار البصري الأنيق */
+  .wheel-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 8px 0;
+  }
+  .cipher-wheel {
+    width: 120px;
+    height: 120px;
+    transform: rotate(0deg);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<div class="container">
+  
+  <!-- ترويسة الموقع مع خيارات التحكم والإضاءة واللغة المجهزة للموبايل -->
+  <header>
+    <div class="logo">🔐 أستوديو التشفير الشامل</div>
+    <div class="controls-bar">
+      <!-- أزرار اختيار الأنماط المدمجة -->
+      <button class="control-btn" onclick="setTheme('light')" id="theme-light">☀️ أبيض</button>
+      <button class="control-btn active" onclick="setTheme('dark')" id="theme-dark">🌙 أسود</button>
+    </div>
+  </header>
+
+  <!-- شريط التبويبات الأفقي الحديث لتوفير المساحة -->
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button id="tab-morse" class="active" onclick="switchTab('morse')">مورس (Morse)</button>
+      <button id="tab-caesar" onclick="switchTab('caesar')">قيصر (Caesar)</button>
+      <button id="tab-sub" onclick="switchTab('sub')">الاستبدال (Sub)</button>
+    </div>
+  </div>
+
+  <!-- ======================== لوحة شفرة مورس ======================== -->
+  <div id="panel-morse" class="panel active">
+    <div class="card">
+      <h2 class="sec-title">📝 1 · المدخلات</h2>
+      <label class="field-label" id="lbl-morse-in">ادخل الأرقام والحروف باللغتين العربية والإنجليزية:</label>
+      <textarea id="morse-input" rows="2" oninput="processMorse()" placeholder="اكتب لتشفير مورس...">نداء عاجل SOS</textarea>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">📡 2 · النتيجة (مورس)</h2>
+      <div class="output-box">
+        <span class="copied-toast" id="toast-morse">تم النسخ!</span>
+        <div id="morse-output">—</div>
+      </div>
+      
+      <!-- مؤشر اللمبة الضوئية التفاعلية لشفرة مورس -->
+      <div style="display: flex; align-items: center; justify-content: center; gap: 15px; margin: 15px 0 5px; padding: 10px; background-color: var(--tab-bg); border-radius: 12px; border: 1px solid var(--border-color);">
+        <div id="morse-bulb" style="width: 45px; height: 45px; border-radius: 50%; background-color: #374151; border: 3px solid var(--border-color); display: flex; align-items: center; justify-content: center; transition: all 0.05s ease; box-shadow: 0 0 0px rgba(0,0,0,0);">
+          <span style="font-size: 22px; filter: grayscale(1); transition: filter 0.05s ease;">💡</span>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-action" onclick="copyText('morse-output', 'toast-morse')">📋 نسخ</button>
+        <button class="btn-action secondary" onclick="playMorseAudio()">🔊 تشغيل الصوت</button>
+      </div>
+    </div>
+
+    <div class="explanation" id="exp-morse">
+      <b>شفرة مورس التفاعلية:</b> تحول المدخلات فوراً لنقاط وشرطات مع إمكانية توليد صوت النبضات مباشرة عبر المتصفح.
+    </div>
+  </div>
+
+  <!-- ======================== لوحة شفرة قيصر ======================== -->
+  <div id="panel-caesar" class="panel">
+    <div class="card">
+      <h2 class="sec-title">⚙️ 1 · الإزاحة والدوران</h2>
+      
+      <!-- العجلة الدوارة لتوضيح الشفرة بصرياً -->
+      <div class="wheel-container">
+        <svg class="cipher-wheel" id="caesarWheel" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="var(--accent)" stroke-width="3" />
+          <circle cx="100" cy="100" r="70" fill="none" stroke="var(--border-color)" stroke-width="1.5" />
+          <text x="100" y="107" text-anchor="middle" font-weight="bold" fill="var(--accent)" font-size="24" id="wheel-center">3</text>
+        </svg>
+      </div>
+
+      <label class="field-label" id="lbl-caesar-key">مفتاح الإزاحة:</label>
+      <input type="number" id="caesar-shift" value="3" min="1" max="27" oninput="processCaesar()">
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">📝 2 · النص والمخرجات</h2>
+      <label class="field-label" id="lbl-caesar-in">اكتب النص العربي أو الإنجليزي:</label>
+      <textarea id="caesar-input" rows="2" oninput="processCaesar()" placeholder="اكتب النص للإزاحة...">تشفير قيصر CAESAR</textarea>
+      
+      <label class="field-label" id="lbl-caesar-out" style="margin-top: 10px;">النص المشفر:</label>
+      <div class="output-box">
+        <span class="copied-toast" id="toast-caesar">تم النسخ!</span>
+        <div id="caesar-output">—</div>
+      </div>
+      <div class="actions-row">
+        <button class="btn-action" onclick="copyText('caesar-output', 'toast-caesar')">📋 نسخ</button>
+      </div>
+    </div>
+
+    <div class="explanation" id="exp-caesar">
+      <b>شفرة قيصر:</b> تقوم بإزاحة الحروف بقيمة ثابتة، واللوحة تدعم تدوير الأبجديات العربية والإنجليزية بشكل منفصل وتلقائي.
+    </div>
+  </div>
+
+  <!-- ======================== لوحة شفرة الاستبدال ======================== -->
+  <div id="panel-sub" class="panel">
+    <div class="card">
+      <h2 class="sec-title">🎯 1 · جدول تبديل الحروف</h2>
+      
+      <!-- أزرار اختيار لغة شفرة الاستبدال -->
+      <label class="field-label">اختر لغة الأبجدية لشفرة الاستبدال:</label>
+      <div class="actions-row" style="margin-top: 0; margin-bottom: 16px; gap: 8px;">
+        <button class="control-btn active" id="sub-lang-ar" onclick="setSubLanguage('ar')">🇸🇦 العربية</button>
+        <button class="control-btn" id="sub-lang-en" onclick="setSubLanguage('en')">🇬🇧 English</button>
+      </div>
+
+      <label class="field-label" id="lbl-sub-custom">عدل الحروف أو ولد مفتاحاً عشوائياً:</label>
+      
+      <!-- شبكة الحروف القابلة للتخصيص -->
+      <div class="sub-grid" id="substitution-alphabet-row"></div>
+      
+      <div class="actions-row" style="margin-top: 0;">
+        <button class="btn-action" onclick="generateRandomSub()">🎲 عشوائي</button>
+        <button class="btn-action secondary" onclick="resetSub()">↺ افتراضي</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">📝 2 · النص والنتيجة</h2>
+      <textarea id="sub-input" rows="2" oninput="processSubstitution()" placeholder="اكتب لتعميته بالاستبدال...">تشفير مخصص</textarea>
+      
+      <div class="output-box">
+        <span class="copied-toast" id="toast-sub">تم النسخ!</span>
+        <div id="sub-output">—</div>
+      </div>
+      <div class="actions-row">
+        <button class="btn-action" onclick="copyText('sub-output', 'toast-sub')">📋 نسخ</button>
+      </div>
+    </div>
+
+    <div class="explanation" id="exp-sub">
+      <b>شفرة الاستبدال:</b> تستبدل كل حرف ببديل مخصص في الأبجدية لتعمية كاملة ضد التخمين البسيط.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // القاموس الشامل لنظام مورس العربي والانجليزي الموحد
+  const MORSE_MAP = {
+    'أ':'.-','ب':'-...','ت':'-','ث':'-.-.','ج':'.---','ح':'....','خ':'---','د':'-..','ذ':'--..','ر':'.-.','ز':'---.','س':'...','ش':'----','ص':'-..-','ض':'...-','ط':'..-','ظ':'-.--','ع':'.-.-','غ':'--.','ف':'..-.','ق':'--.-','ك':'-.-','ل':'.-..','م':'--','ن':'-.','ه':'.--','هـ':'.--','و':'.--','ي':'..','ة':'---','ى':'..','ء':'.','ئ':'.','ؤ':'.',
+    'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....','I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.','Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-','Y':'-.--','Z':'--..',
+    '1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----',' ': '/'
+  };
+
+  const ALPHA_AR = "أبتثجحخدذرزسشصضطظعغفقكلمنهوي";
+  const ALPHA_EN = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+  let subMapArr = ALPHA_AR.split("");
+  let currentLanguage = 'ar';
+
+  function setTheme(themeName) {
+    document.body.setAttribute('data-theme', themeName);
+    
+    document.getElementById('theme-light').classList.remove('active');
+    document.getElementById('theme-dark').classList.remove('active');
+
+    if (themeName === 'light') document.getElementById('theme-light').classList.add('active');
+    if (themeName === 'dark') document.getElementById('theme-dark').classList.add('active');
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.getElementById('panel-' + tabId).classList.add('active');
+  }
+
+  /* ======================== منطق معالجة شفرة مورس ======================== */
+  function processMorse() {
+    const input = document.getElementById('morse-input').value;
+    const outputDiv = document.getElementById('morse-output');
+    
+    let result = input.toUpperCase().split('').map(char => {
+      return MORSE_MAP[char] || char;
+    }).join(' ');
+
+    outputDiv.textContent = result || '—';
+  }
+
+  function playMorseAudio() {
+    const morseCode = document.getElementById('morse-output').textContent;
+    if (!morseCode || morseCode === '—') return;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let time = audioCtx.currentTime;
+
+    // سرعة ونغمة شفرة مورس القياسية الحقيقية (أسرع وأكثر وضوحاً مثل أجهزة اللاسلكي)
+    const dotDuration = 0.08; 
+    const dashDuration = 0.24;
+    const pauseDuration = 0.08;
+
+    // عناصر اللمبة التفاعلية للمزامنة البصرية
+    const bulb = document.getElementById('morse-bulb');
+    const bulbEmoji = bulb.querySelector('span');
+    let cumulativeDelay = 0;
+
+    morseCode.split('').forEach(symbol => {
+      if (symbol === '.' || symbol === '-') {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        
+        osc.type = 'sine';
+        // تردد 700 هرتز هو التردد القياسي والمريح للأذن لسماع شفرة مورس الحقيقية
+        osc.frequency.setValueAtTime(700, time);
+
+        let duration = (symbol === '.') ? dotDuration : dashDuration;
+        
+        // تشكيل موجة صوتية دقيقة (نفس صوت اللاسلكي الحقيقي) لتجنب الطقطقة المزعجة
+        gainNode.gain.setValueAtTime(0, time);
+        gainNode.gain.linearRampToValueAtTime(0.15, time + 0.005); // صعود ناعم سريع جداً للنبضة
+        gainNode.gain.setValueAtTime(0.15, time + duration - 0.005);
+        gainNode.gain.linearRampToValueAtTime(0, time + duration); // هبوط ناعم سريع جداً للنبضة
+
+        osc.start(time);
+        osc.stop(time + duration);
+        
+        // مزامنة توهج وإطفاء اللمبة زمنياً مع النبضات الصوتية المجدولة
+        const startMs = cumulativeDelay * 1000;
+        const endMs = (cumulativeDelay + duration) * 1000;
+
+        setTimeout(() => {
+          bulb.style.backgroundColor = '#f59e0b';
+          bulb.style.boxShadow = '0 0 25px #f59e0b';
+          bulb.style.borderColor = '#f59e0b';
+          bulbEmoji.style.filter = 'grayscale(0) drop-shadow(0 0 8px #f59e0b)';
+        }, startMs);
+
+        setTimeout(() => {
+          bulb.style.backgroundColor = '#374151';
+          bulb.style.boxShadow = '0 0 0px rgba(0,0,0,0)';
+          bulb.style.borderColor = 'var(--border-color)';
+          bulbEmoji.style.filter = 'grayscale(1)';
+        }, endMs);
+
+        time += duration + pauseDuration;
+        cumulativeDelay += duration + pauseDuration;
+      } else if (symbol === ' ') {
+        time += dotDuration * 2;
+        cumulativeDelay += dotDuration * 2;
+      } else if (symbol === '/') {
+        time += dotDuration * 4;
+        cumulativeDelay += dotDuration * 4;
+      }
+    });
+  }
+
+  /* ======================== منطق معالجة شفرة قيصر ======================== */
+  function processCaesar() {
+    const shiftInput = document.getElementById('caesar-shift');
+    let shift = parseInt(shiftInput.value) || 0;
+    const text = document.getElementById('caesar-input').value;
+    const outputDiv = document.getElementById('caesar-output');
+
+    const angle = (shift % 26) * (360 / 26);
+    document.getElementById('caesarWheel').style.transform = `rotate(${angle}deg)`;
+    document.getElementById('wheel-center').textContent = shift;
+
+    let result = text.split('').map(char => {
+      let arIdx = ALPHA_AR.indexOf(char);
+      if (arIdx !== -1) {
+        return ALPHA_AR[(arIdx + shift) % ALPHA_AR.length];
+      }
+
+      let enUpperIdx = ALPHA_EN.indexOf(char);
+      if (enUpperIdx !== -1) {
+        return ALPHA_EN[(enUpperIdx + shift) % 26];
+      }
+
+      let enLowerIdx = ALPHA_EN.toLowerCase().indexOf(char);
+      if (enLowerIdx !== -1) {
+        return ALPHA_EN.toLowerCase()[(enLowerIdx + shift) % 26];
+      }
+
+      return char;
+    }).join('');
+
+    outputDiv.textContent = result || '—';
+  }
+
+  /* ======================== منطق معالجة شفرة الاستبدال ======================== */
+  function buildSubstitutionUI() {
+    const row = document.getElementById('substitution-alphabet-row');
+    row.innerHTML = '';
+    const activeAlpha = (currentLanguage === 'ar') ? ALPHA_AR : ALPHA_EN;
+
+    activeAlpha.split('').forEach((char, idx) => {
+      let cell = document.createElement('div');
+      cell.className = 'sub-item';
+      cell.innerHTML = `
+        <span>${char}</span>
+        <input type="text" maxlength="1" value="${subMapArr[idx] || char}" id="sub-char-${idx}" oninput="updateSubChar(${idx})">
+      `;
+      row.appendChild(cell);
+    });
+  }
+
+  function updateSubChar(index) {
+    const activeAlpha = (currentLanguage === 'ar') ? ALPHA_AR : ALPHA_EN;
+    const inputVal = document.getElementById(`sub-char-${index}`).value;
+    if (inputVal) {
+      subMapArr[index] = inputVal;
+    } else {
+      subMapArr[index] = activeAlpha[index];
+    }
+    processSubstitution();
+  }
+
+  // دالة لتغيير لغة شفرة الاستبدال وإعادة بناء واجهة الحروف
+  function setSubLanguage(lang) {
+    currentLanguage = lang;
+    
+    // تعديل مظهر الأزرار النشطة
+    document.getElementById('sub-lang-ar').classList.remove('active');
+    document.getElementById('sub-lang-en').classList.remove('active');
+    
+    if (lang === 'ar') {
+      document.getElementById('sub-lang-ar').classList.add('active');
+      document.getElementById('sub-input').placeholder = "اكتب لتعميته بالاستبدال...";
+      document.getElementById('sub-input').value = "تشفير مخصص";
+    } else {
+      document.getElementById('sub-lang-en').classList.add('active');
+      document.getElementById('sub-input').placeholder = "Type to encrypt using substitution...";
+      document.getElementById('sub-input').value = "CUSTOM CIPHER";
+    }
+    
+    resetSub();
+  }
+
+  function generateRandomSub() {
+    const activeAlpha = (currentLanguage === 'ar') ? ALPHA_AR : ALPHA_EN;
+    subMapArr = activeAlpha.split('').sort(() => 0.5 - Math.random());
+    buildSubstitutionUI();
+    processSubstitution();
+  }
+
+  function resetSub() {
+    const activeAlpha = (currentLanguage === 'ar') ? ALPHA_AR : ALPHA_EN;
+    subMapArr = activeAlpha.split("");
+    buildSubstitutionUI();
+    processSubstitution();
+  }
+
+  function processSubstitution() {
+    const text = document.getElementById('sub-input').value;
+    const outputDiv = document.getElementById('sub-output');
+    const activeAlpha = (currentLanguage === 'ar') ? ALPHA_AR : ALPHA_EN;
+
+    let result = text.split('').map(char => {
+      let isUpper = (char === char.toUpperCase());
+      let lowerChar = char.toLowerCase();
+      
+      let idx = activeAlpha.toLowerCase().indexOf(lowerChar);
+      if (idx !== -1) {
+        let mapped = subMapArr[idx] || char;
+        return isUpper ? mapped.toUpperCase() : mapped.toLowerCase();
+      }
+      return char;
+    }).join('');
+
+    outputDiv.textContent = result || '—';
+  }
+
+  function copyText(elementId, toastId) {
+    const textToCopy = document.getElementById(elementId).textContent;
+    if (!textToCopy || textToCopy === '—') return;
+
+    const tempInput = document.createElement('textarea');
+    tempInput.value = textToCopy;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    try {
+      document.execCommand('copy');
+      const toast = document.getElementById(toastId);
+      toast.style.display = 'block';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 1500);
+    } catch (err) {
+      console.error(err);
+    }
+    document.body.removeChild(tempInput);
+  }
+
+  window.onload = function() {
+    setTheme('dark');
+    buildSubstitutionUI();
+    processMorse();
+    processCaesar();
+    processSubstitution();
+  };
+</script>
+
+</body>
+</html>
